@@ -106,8 +106,15 @@ export function downloadShareCardPng(fortune, userName = '') {
     ctx.font = '700 30px -apple-system, sans-serif';
     ctx.fillText(`${APP_CONFIG.SITE_NAME} · ${APP_CONFIG.SITE_URL.replace(/^https?:\/\//, '')}`, 540, 1235);
 
+    const dataUrl = canvas.toDataURL('image/png');
+    const fileName = `byeolbit-saju-2027-${fortune.chart.pillars.day.ko}.png`;
+    if (typeof window !== 'undefined' && window.AndroidAdBridge?.shareCardPng) {
+        window.AndroidAdBridge.shareCardPng(dataUrl, fileName);
+        return;
+    }
+
     const link = document.createElement('a');
-    link.download = `byeolbit-saju-2027-${fortune.chart.pillars.day.ko}.png`;
-    link.href = canvas.toDataURL('image/png');
+    link.download = fileName;
+    link.href = dataUrl;
     link.click();
 }
