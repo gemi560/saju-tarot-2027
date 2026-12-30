@@ -1,10 +1,10 @@
 /**
  * 별빛사주 2027 — 수익화 및 운영 설정 파일
- * 결제 링크(카카오페이 송금 / 크몽 / 스마트스토어 / 오픈채팅 / Polar 등)만 넣으면 바로 유료 판매가 가능합니다.
+ * 결제 링크(카카오페이 송금 / 크몽 / 스마트스토어 / 오픈채팅 / Polar 등)만 교체하면 바로 판매 가능합니다.
  */
 export const APP_CONFIG = {
     SITE_NAME: '별빛사주 2027',
-    SITE_URL: 'https://saju-tarot-2027.pages.dev',
+    SITE_URL: 'https://gemi560.github.io/saju-tarot-2027/',
     CONTACT_EMAIL: 'bong47pp@gmail.com',
 
     // === 1) 유료 프리미엄 리포트 설정 ===
@@ -16,16 +16,16 @@ export const APP_CONFIG = {
     PAYMENT_URL: 'mailto:bong47pp@gmail.com?subject=%5B%EB%B3%84%EB%B9%9B%EC%82%AC%EC%A3%BC%202027%5D%20%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84%20%EB%A6%AC%ED%8F%AC%ED%8A%B8%20%EC%9E%A0%EA%B8%88%ED%95%B4%EC%A0%9C%20%EC%8B%A0%EC%B2%AD',
     PAYMENT_CTA_LABEL: '3,900원 결제 · 코드 받기',
 
-    // 결제 완료 고객에게 안내할 잠금해제 코드 (대소문자 구분 없음, 원할 때 자유롭게 교체/추가 가능)
-    VALID_UNLOCK_CODES: [
-        'SAJU2027-PRO',
-        'JEONGMI-2027',
-        'STAR2027-VIP',
+    // 잠금해제 코드 SHA-256 해시 (소스코드/개발자도구에서 원문 코드 비노출)
+    VALID_UNLOCK_HASHES: [
+        'f6a6bb5d016adc165d60e92abea03d344af263036ef792c9870c2bc2a0008ba6',
+        'ddaa7959edf96aac996f6c2bf32e938b8e95b74d96cefbf03f3a0392022ddca9',
+        '30256f06438d9ea7c0225a940d87a7b0d9e0387978486122a321401f5a2f9fb0',
     ],
 
-    // === 2) 광고 슬롯 설정 (커스텀 도메인 연결 후 입력 시 자동 활성화) ===
+    // === 2) 광고 슬롯 설정 (커스텀 도메인 + AdSense 승인 후 활성화) ===
     ENABLE_AD_SLOTS: false,
-    ADSENSE_CLIENT_ID: '', // 예: 'ca-pub-xxxxxxxxxxxxxxxx'
+    ADSENSE_CLIENT_ID: '',
     ADSENSE_SLOT_TOP: '',
     ADSENSE_SLOT_BOTTOM: '',
 };
