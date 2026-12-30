@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>별빛사주 2027 | 정미년 무료 신년운세 · 정밀 만세력 · 타로 · 궁합</title>
+    <meta name="description" content="한국천문연구원(KASI) 기준 정밀 만세력으로 보는 2027년 정미년 신년운세, 사주팔자, 오늘의 타로, 연애 궁합. 무료 사주 확인 및 2027 월별 심층 리포트." />
+    <meta property="og:title" content="별빛사주 2027 — 2027 정미년 신년운세 · 사주 · 타로 · 궁합" />
+    <meta property="og:description" content="생년월일시만 입력하면 3초 만에 2027년 총운 점수, 사주 명식, 오행 용신, 공유 카드까지 무료 확인!" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0b1024" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon-192.png" />
+    <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a class="brand" href="./">
+                <span class="brand-mark">✦</span>
+                <span>별빛사주 <strong>2027</strong></span>
+            </a>
+            <div class="topbar-right">
+                <span id="proStatusPill" class="pill free">FREE</span>
+                <button id="openUnlockBtn" class="btn-ghost-sm" type="button">코드 입력</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <span class="hero-tag">2027 정미년(丁未年 · 붉은 양의 해) 정밀 만세력</span>
+            <h1>2027년 나의 <span>사주·타로·궁합</span>을<br />3초 만에 확인하세요</h1>
+            <p class="hero-desc">한국천문연구원 기준 만세력 · 진태양시 보정 · 2027 월별 운세 · 인스타/카톡 공유 카드까지 한 번에</p>
+        </section>
+
+        <!-- Ad Slot Top (config.js에서 ENABLE_AD_SLOTS=true 설정 시 자동 노출) -->
+        <div id="adSlotTop" class="ad-slot hidden"></div>
+
+        <!-- 3개 메인 기능 탭 -->
+        <nav class="tabs" role="tablist">
+            <button class="tab active" data-tab="saju" type="button">🔮 2027 신년사주</button>
+            <button class="tab" data-tab="tarot" type="button">🃏 오늘·신년 타로</button>
+            <button class="tab" data-tab="compat" type="button">💞 사주 궁합</button>
+        </nav>
+
+        <!-- ================= TAB 1: 2027 신년사주 ================= -->
+        <section id="panel-saju" class="tab-panel active">
+            <form id="sajuForm" class="card form-card">
+                <div class="form-grid">
+                    <label>
+                        <span>이름 / 닉네임 (선택)</span>
+                        <input id="sajuName" type="text" placeholder="예: 지민 (공유 카드 표시용)" maxlength="20" />
+                    </label>
+                    <label>
+                        <span>출생 연도 (양력)</span>
+                        <input id="sajuYear" type="number" min="1920" max="2035" value="1995" required />
+                    </label>
+                    <label>
+                        <span>출생 월</span>
+                        <input id="sajuMonth" type="number" min="1" max="12" value="5" required />
+                    </label>
+                    <label>
+                        <span>출생 일</span>
+                        <input id="sajuDay" type="number" min="1" max="31" value="15" required />
+                    </label>
+                    <label>
+                        <span>태어난 시간 (모르면 비움)</span>
+                        <select id="sajuHour">
+                            <option value="">시간 모름 (삼주로 분석)</option>
+                            <option value="0">자시 (23:30~01:29)</option>
+                            <option value="2">축시 (01:30~03:29)</option>
+                            <option value="4">인시 (03:30~05:29)</option>
+                            <option value="6">묘시 (05:30~07:29)</option>
+                            <option value="8">진시 (07:30~09:29)</option>
+                            <option value="10">사시 (09:30~11:29)</option>
+                            <option value="12" selected>오시 (11:30~13:29)</option>
+                            <option value="14">미시 (13:30~15:29)</option>
+                            <option value="16">신시 (15:30~17:29)</option>
+                            <option value="18">유시 (17:30~19:29)</option>
+                            <option value="20">술시 (19:30~21:29)</option>
+                            <option value="22">해시 (21:30~23:29)</option>
+                        </select>
+                    </label>
+                    <label class="checkbox-field">
+                        <input id="sajuTrueSolar" type="checkbox" checked />
+                        <span>한국 진태양시(-30분) 보정 적용</span>
+                    </label>
+                </div>
+                <button class="btn-primary full" type="submit">✦ 2027 정미년 무료 사주 보기</button>
+            </form>
+
+            <div id="sajuResult" class="result-area hidden"></div>
+        </section>
+
+        <!-- ================= TAB 2: 오늘·신년 타로 ================= -->
+        <section id="panel-tarot" class="tab-panel">
+            <div class="card form-card">
+                <h2 class="section-title">마음속 질문을 떠올리고 카드를 뽑아보세요</h2>
+                <p class="section-sub">라이더-웨이트 메이저 아르카나 22장 정·역방향 완벽 해석</p>
+                <div class="tarot-actions">
+                    <button id="drawOneBtn" class="btn-primary" type="button">🃏 오늘의 타로 1장 뽑기 (무료)</button>
+                    <button id="drawThreeBtn" class="btn-gold" type="button">✨ 2027 상·하반기 3장 스프레드 (Pro)</button>
+                </div>
+            </div>
+            <div id="tarotResult" class="result-area hidden"></div>
+        </section>
+
+        <!-- ================= TAB 3: 사주 궁합 ================= -->
+        <section id="panel-compat" class="tab-panel">
+            <form id="compatForm" class="card form-card">
+                <h2 class="section-title">두 사람의 천간합·일지합·오행 보완 궁합</h2>
+                <div class="compat-grid">
+                    <div class="person-box">
+                        <h3>나의 생년월일</h3>
+                        <div class="mini-row">
+                            <input id="p1Year" type="number" min="1920" max="2035" value="1995" placeholder="연도" required />
+                            <input id="p1Month" type="number" min="1" max="12" value="5" placeholder="월" required />
+                            <input id="p1Day" type="number" min="1" max="31" value="15" placeholder="일" required />
+                        </div>
+                    </div>
+                    <div class="person-box">
+                        <h3>상대방 생년월일</h3>
+                        <div class="mini-row">
+                            <input id="p2Year" type="number" min="1920" max="2035" value="1996" placeholder="연도" required />
+                            <input id="p2Month" type="number" min="1" max="12" value="10" placeholder="월" required />
+                            <input id="p2Day" type="number" min="1" max="31" value="22" placeholder="일" required />
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-primary full" type="submit">💞 무료 사주 궁합 점수 보기</button>
+            </form>
+            <div id="compatResult" class="result-area hidden"></div>
+        </section>
+
+        <!-- Ad Slot Bottom -->
+        <div id="adSlotBottom" class="ad-slot hidden"></div>
+    </main>
+
+    <!-- 프리미엄 결제 / 잠금해제 모달 -->
+    <div id="unlockModal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <button id="closeModalBtn" class="modal-close" type="button">✕</button>
+            <span id="modalBadge" class="hero-tag">2027 정미년 신년특가</span>
+            <h2>프리미엄 2027 심층 리포트 잠금해제</h2>
+            <ul class="pro-benefits">
+                <li>✓ 2027년 <strong>1월~12월 월별 상세 운세</strong> & 대길·주의 시기</li>
+                <li>✓ <strong>재물운 · 이직/사업운 · 연애/결혼운 · 건강운</strong> 심층 처방</li>
+                <li>✓ <strong>2027 상·하반기 3장 심층 타로</strong> 무제한 뽑기</li>
+                <li>✓ 궁합 갈등 해결법 & 2027년 관계 진전 타이밍 + PDF 인쇄 저장</li>
+            </ul>
+            <div class="price-row">
+                <span id="modalOrigPrice" class="price-orig">9,900원</span>
+                <strong id="modalSalePrice" class="price-sale">3,900원</strong>
+                <span class="price-once">평생 1회 결제</span>
+            </div>
+            <a id="paymentLinkBtn" class="btn-gold full" href="#" target="_blank" rel="noopener">3,900원 결제 · 코드 받기</a>
+            <div class="divider"><span>이미 코드를 받으셨나요?</span></div>
+            <div class="code-row">
+                <input id="unlockCodeInput" type="text" placeholder="잠금해제 코드 입력 (예: SAJU2027-PRO)" />
+                <button id="applyCodeBtn" class="btn-primary" type="button">적용</button>
+            </div>
+            <p id="unlockFeedback" class="feedback"></p>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p>별빛사주 2027 · 한국천문연구원(KASI) 기준 만세력 기반 운세·엔터테인먼트 서비스입니다. 모든 풀이 결과는 참고용이며 중요한 의사결정의 책임은 본인에게 있습니다.</p>
+            <div class="footer-links">
+                <a href="./privacy-policy.html">개인정보처리방침</a>
+                <a href="./terms.html">이용약관</a>
+                <a id="footerContact" href="mailto:bong47pp@gmail.com">문의하기</a>
+            </div>
+        </div>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+</body>
+</html>
