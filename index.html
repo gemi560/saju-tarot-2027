@@ -3,15 +3,20 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>별빛사주 2027 | 정미년 무료 신년운세 · 정밀 만세력 · 타로 · 궁합</title>
-    <meta name="description" content="한국천문연구원(KASI) 기준 정밀 만세력으로 보는 2027년 정미년 신년운세, 사주팔자, 오늘의 타로, 연애 궁합. 무료 사주 확인 및 2027 월별 심층 리포트." />
-    <meta property="og:title" content="별빛사주 2027 — 2027 정미년 신년운세 · 사주 · 타로 · 궁합" />
-    <meta property="og:description" content="생년월일시만 입력하면 3초 만에 2027년 총운 점수, 사주 명식, 오행 용신, 공유 카드까지 무료 확인!" />
+    <title>별빛사주 2027 | 정미년 무료 신년운세 · 양력/음력 정밀 만세력 · 대운·신살 · 타로 · 궁합</title>
+    <meta name="description" content="한국천문연구원(KASI) 기준 양력·음력(윤달) 정밀 만세력으로 보는 2027년 정미년 신년운세, 10년 대운, 천을귀인·도화·역마 신살, 삼재띠, 오늘의 타로, 연애 궁합 무료 조회." />
+    <link rel="canonical" href="https://gemi560.github.io/saju-tarot-2027/" />
+    <meta property="og:title" content="별빛사주 2027 — 2027 정미년 무료 신년운세 · 음력 만세력 · 대운 · 타로" />
+    <meta property="og:description" content="양력·음력 생년월일만 입력하면 3초 만에 2027년 총점, 사주 원국, 신살, 10년 대운, 인스타 공유 카드까지 무료 확인!" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:url" content="https://gemi560.github.io/saju-tarot-2027/" />
+    <meta property="og:image" content="https://gemi560.github.io/saju-tarot-2027/icons/icon-512.png" />
     <meta name="theme-color" content="#0b1024" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icons/icon-192.png" />
     <link rel="stylesheet" href="./styles.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"별빛사주 2027","url":"https://gemi560.github.io/saju-tarot-2027/","applicationCategory":"LifestyleApplication","operatingSystem":"Web, Android","inLanguage":"ko-KR","description":"한국천문연구원(KASI) 기준 양력·음력(윤달) 정밀 만세력, 2027 정미년 신년운세, 10년 대운, 핵심 신살, 타로, 사주 궁합 무료 웹앱","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}</script>
 </head>
 <body>
     <div class="bg-orb orb-1"></div>
@@ -61,7 +66,22 @@
                         <input id="sajuName" type="text" placeholder="예: 지민 (공유 카드 표시용)" maxlength="20" />
                     </label>
                     <label>
-                        <span>출생 연도 (양력)</span>
+                        <span>양력 / 음력</span>
+                        <select id="sajuCalendar">
+                            <option value="solar" selected>양력 (Solar)</option>
+                            <option value="lunar">음력 평달 (Lunar)</option>
+                            <option value="lunar-leap">음력 윤달 (Leap)</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>성별 (10년 대운 계산)</span>
+                        <select id="sajuGender">
+                            <option value="female" selected>여성</option>
+                            <option value="male">남성</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span>출생 연도</span>
                         <input id="sajuYear" type="number" min="1920" max="2035" value="1995" required />
                     </label>
                     <label>
@@ -95,7 +115,7 @@
                         <span>한국 진태양시(-30분) 보정 적용</span>
                     </label>
                 </div>
-                <button class="btn-primary full" type="submit">✦ 2027 정미년 무료 사주 보기</button>
+                <button class="btn-primary full" type="submit">✦ 2027 정미년 무료 사주·대운·신살 보기</button>
             </form>
 
             <div id="sajuResult" class="result-area hidden"></div>
@@ -143,6 +163,29 @@
 
         <!-- Ad Slot Bottom -->
         <div id="adSlotBottom" class="ad-slot hidden"></div>
+
+        <!-- SEO 2027 띠별 · 삼재 · 일간별 운세 바로가기 (웹 검색 크롤링 & 내부 링크 허브) -->
+        <section id="seoHubSection" class="card seo-hub-card">
+            <h3 class="section-title">📚 2027 정미년 띠별 운세 · 삼재띠 · 일간별 총정리</h3>
+            <p class="section-sub">관심 있는 띠나 2027년 삼재·대박띠, 10천간 일간별 심층 풀이를 바로 확인해 보세요.</p>
+            <div class="zodiac-links">
+                <a class="zodiac-chip" href="./fortune/samjae-2027.html">🔥 2027 삼재띠·대박띠</a>
+                <a class="zodiac-chip" href="./fortune/sinsal-2027.html">⚡ 천을귀인·신살·대운</a>
+                <a class="zodiac-chip" href="./fortune/index.html">📋 12띠 전체 보기</a>
+                <a class="zodiac-chip" href="./fortune/rat-2027.html">🐭 쥐띠</a>
+                <a class="zodiac-chip" href="./fortune/ox-2027.html">🐮 소띠</a>
+                <a class="zodiac-chip" href="./fortune/tiger-2027.html">🐯 호랑이띠</a>
+                <a class="zodiac-chip" href="./fortune/rabbit-2027.html">🐰 토끼띠</a>
+                <a class="zodiac-chip" href="./fortune/dragon-2027.html">🐲 용띠</a>
+                <a class="zodiac-chip" href="./fortune/snake-2027.html">🐍 뱀띠</a>
+                <a class="zodiac-chip" href="./fortune/horse-2027.html">🐴 말띠</a>
+                <a class="zodiac-chip" href="./fortune/sheep-2027.html">🐑 양띠</a>
+                <a class="zodiac-chip" href="./fortune/monkey-2027.html">🐵 원숭이띠</a>
+                <a class="zodiac-chip" href="./fortune/rooster-2027.html">🐔 닭띠</a>
+                <a class="zodiac-chip" href="./fortune/dog-2027.html">🐶 개띠</a>
+                <a class="zodiac-chip" href="./fortune/pig-2027.html">🐷 돼지띠</a>
+            </div>
+        </section>
     </main>
 
     <!-- 프리미엄 결제 / 잠금해제 모달 -->
@@ -152,10 +195,10 @@
             <span id="modalBadge" class="hero-tag">2027 정미년 신년특가</span>
             <h2>프리미엄 2027 심층 리포트 잠금해제</h2>
             <ul class="pro-benefits">
+                <li>✓ <strong>10년 대운(大運) 전체 타임라인</strong> & 2027 현재 대운 분석</li>
                 <li>✓ 2027년 <strong>1월~12월 월별 상세 운세</strong> & 대길·주의 시기</li>
                 <li>✓ <strong>재물운 · 이직/사업운 · 연애/결혼운 · 건강운</strong> 심층 처방</li>
-                <li>✓ <strong>2027 상·하반기 3장 심층 타로</strong> 무제한 뽑기</li>
-                <li>✓ 궁합 갈등 해결법 & 2027년 관계 진전 타이밍 + PDF 인쇄 저장</li>
+                <li>✓ <strong>2027 상·하반기 3장 심층 타로</strong> 무제한 + 궁합 심층 + PDF 저장</li>
             </ul>
             <div class="price-row">
                 <span id="modalOrigPrice" class="price-orig">9,900원</span>

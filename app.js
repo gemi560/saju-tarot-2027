@@ -146,10 +146,29 @@ function renderSajuResult(f) {
         </div>
     `).join('');
 
+    const bInfo = c.birthInfo;
+    const lunarTxt = bInfo
+        ? `양력 ${bInfo.solar.year}.${bInfo.solar.month}.${bInfo.solar.day} · 음력 ${bInfo.lunar.year}.${bInfo.lunar.isLeapMonth ? '윤' : ''}${bInfo.lunar.month}.${bInfo.lunar.day}`
+        : '';
+    const sinsalHtml = (c.sinsal || []).map((s) => `
+        <div class="sinsal-card">
+            <div class="sinsal-head"><strong>${s.name}</strong><span class="sinsal-tag">${s.tag}</span></div>
+            <p>${s.desc}</p>
+        </div>
+    `).join('');
+    const daeunHtml = (c.daeun?.cycles || []).map((d) => `
+        <div class="daeun-item ${d.isCurrent2027 ? 'active' : ''}">
+            <div class="daeun-age">${d.ageStart}~${d.ageEnd}세</div>
+            <div class="daeun-ganji" style="color:${d.color}">${d.hanja}</div>
+            <div class="daeun-meta">${d.ko} · ${d.tenGod}</div>
+            ${d.isCurrent2027 ? '<span class="daeun-now">2027 현재 대운</span>' : ''}
+        </div>
+    `).join('');
+
     el.innerHTML = `
         <div class="card score-banner">
             <div style="flex:1;min-width:220px">
-                <div style="font-size:12px;color:var(--gold);font-weight:700">${f.yearLabel} · ${c.zodiac}띠</div>
+                <div style="font-size:12px;color:var(--gold);font-weight:700">${f.yearLabel} · ${c.zodiac}띠 · ${c.pillars.day.ko}(${c.pillars.day.hanja}) 일주</div>
                 <h2 style="font-size:21px;margin:4px 0 6px">${f.headline}</h2>
                 <p style="font-size:13px;color:#e2e8f0">${f.freeSummary}</p>
                 <div class="kw-row">${f.keywords.map((k) => `<span class="kw">#${k}</span>`).join('')}</div>
@@ -162,9 +181,15 @@ function renderSajuResult(f) {
 
         <div class="card">
             <h3 class="section-title">정밀 만세력 사주 명식 & 오행 분석</h3>
-            <p class="section-sub">일간: <strong>${c.dayMaster.ko}(${c.dayMaster.hanja})</strong> · ${c.dayMaster.trait} · 신강/신약: <strong>${c.strength}</strong> · 핵심 용신: <strong>${c.yongsinInfo.label}</strong></p>
+            <p class="section-sub">${lunarTxt ? `${lunarTxt}<br />` : ''}일간: <strong>${c.dayMaster.ko}(${c.dayMaster.hanja})</strong> · ${c.dayMaster.trait} · 신강/신약: <strong>${c.strength}</strong> · 핵심 용신: <strong>${c.yongsinInfo.label}</strong></p>
             <div class="pillars-grid">${pillarsHtml}</div>
             <div class="el-bars">${barsHtml}</div>
+            ${c.samjae2027 ? `
+                <div class="samjae-strip ${c.samjae2027.isSamjae ? 'warn' : ''}">
+                    <span class="samjae-badge">${c.samjae2027.badge} · ${c.samjae2027.label}</span>
+                    <span>${c.samjae2027.advice}</span>
+                </div>
+            ` : ''}
             <p style="font-size:12px;color:#93c5fd;margin-top:12px">
                 ✦ 행운의 색: ${c.yongsinInfo.luckyColor} · 행운의 방위: ${c.yongsinInfo.direction} · 행운의 숫자: ${c.yongsinInfo.numbers}
             </p>
@@ -175,9 +200,19 @@ function renderSajuResult(f) {
             </div>
         </div>
 
+        <div class="card">
+            <h3 class="section-title">⚡ 핵심 신살(神殺) & 2027 세운 발동 분석</h3>
+            <p class="section-sub">사주 원국과 2027 정미년(丁未年)에서 활성화되는 주요 귀인·신살 기운입니다.</p>
+            <div class="sinsal-grid">${sinsalHtml}</div>
+        </div>
+
         <div class="card paywall-wrap">
-            <h3 class="section-title">💎 2027 정미년 프리미엄 심층 리포트 (재물·직장·연애·12개월)</h3>
+            <h3 class="section-title">💎 2027 정미년 프리미엄 심층 리포트 (10년 대운 · 재물·직장·연애 · 12개월)</h3>
             <div class="${isPro ? '' : 'blurred'}">
+                <div class="detail-item" style="margin-bottom:10px">
+                    <h4>🌊 10년 대운(大運) 타임라인 — ${c.daeun.direction} · 입운 ${c.daeun.startAge}세 (2027년 현재 ${c.daeun.activeCycle.ko}(${c.daeun.activeCycle.hanja}) · ${c.daeun.activeCycle.tenGod} 대운)</h4>
+                    <div class="daeun-grid">${daeunHtml}</div>
+                </div>
                 <div class="detail-grid">
                     <div class="detail-item"><h4>💰 재물·투자운</h4><p>${f.premium.wealth}</p></div>
                     <div class="detail-item"><h4>💼 직장·이직·사업운</h4><p>${f.premium.career}</p></div>
@@ -192,10 +227,10 @@ function renderSajuResult(f) {
             </div>
             ${isPro ? '' : `
                 <div class="paywall-overlay">
-                    <h3>🔒 2027년 12개월 상세 운세 & 재물·이직·연애 풀이</h3>
+                    <h3>🔒 10년 대운 타임라인 · 2027년 12개월 상세 운세 & 재물·이직·연애 풀이</h3>
                     <p>${isAndroidApp
-                        ? `짧은 광고 1편만 시청하면 가장 돈이 들어오는 달(${f.premium.bestMonths[0]} 등)과 피해야 할 시기를 포함한 전체 리포트를 무료로 바로 열 수 있습니다.`
-                        : `가장 돈이 들어오는 달(${f.premium.bestMonths[0]} 등)과 피해야 할 시기를 포함한 전체 리포트를 ${APP_CONFIG.PRO_SALE_PRICE}에 평생 소장하세요.`}</p>
+                        ? `짧은 광고 1편만 시청하면 10년 대운 흐름과 가장 돈이 들어오는 달(${f.premium.bestMonths[0]} 등)을 포함한 전체 리포트를 무료로 바로 열 수 있습니다.`
+                        : `10년 대운 타임라인과 가장 돈이 들어오는 달(${f.premium.bestMonths[0]} 등)을 포함한 전체 리포트를 ${APP_CONFIG.PRO_SALE_PRICE}에 평생 소장하세요.`}</p>
                     <button id="unlockFromSajuBtn" class="btn-gold" type="button">${isAndroidApp ? '🎬 광고 1편 보고 무료 잠금해제' : `✨ ${APP_CONFIG.PRO_SALE_PRICE}으로 전체 잠금해제`}</button>
                 </div>
             `}
@@ -297,18 +332,30 @@ document.querySelectorAll('.tab').forEach((btn) => {
 });
 
 // 사주 폼
+function runSajuCalculation() {
+    const calVal = $('sajuCalendar')?.value || 'solar';
+    const calendarType = calVal === 'solar' ? 'solar' : 'lunar';
+    const isLeapMonth = calVal === 'lunar-leap';
+    const gender = $('sajuGender')?.value || 'female';
+
+    lastUserName = $('sajuName').value.trim();
+    lastFortune = analyze2027Fortune({
+        year: Number($('sajuYear').value),
+        month: Number($('sajuMonth').value),
+        day: Number($('sajuDay').value),
+        hour: $('sajuHour').value === '' ? null : Number($('sajuHour').value),
+        calendarType,
+        isLeapMonth,
+        gender,
+        useTrueSolarTime: $('sajuTrueSolar').checked,
+    });
+    renderSajuResult(lastFortune);
+}
+
 $('sajuForm').addEventListener('submit', (e) => {
     e.preventDefault();
     try {
-        lastUserName = $('sajuName').value.trim();
-        lastFortune = analyze2027Fortune({
-            year: Number($('sajuYear').value),
-            month: Number($('sajuMonth').value),
-            day: Number($('sajuDay').value),
-            hour: $('sajuHour').value === '' ? null : Number($('sajuHour').value),
-            useTrueSolarTime: $('sajuTrueSolar').checked,
-        });
-        renderSajuResult(lastFortune);
+        runSajuCalculation();
     } catch (err) {
         alert(err.message);
     }
@@ -364,10 +411,26 @@ if (urlParams.get('unlock')) {
     });
 }
 
+// SEO 랜딩 페이지에서 넘어온 ?year=YYYY&auto=1 프리필 자동 실행 지원
+if (urlParams.get('year')) {
+    const qYear = Number(urlParams.get('year'));
+    if (Number.isInteger(qYear) && qYear >= 1920 && qYear <= 2035) {
+        $('sajuYear').value = String(qYear);
+        if (urlParams.get('month')) $('sajuMonth').value = String(Number(urlParams.get('month')));
+        if (urlParams.get('day')) $('sajuDay').value = String(Number(urlParams.get('day')));
+        if (urlParams.get('auto') === '1') {
+            try { runSajuCalculation(); } catch { /* ignore invalid deep link */ }
+        }
+    }
+}
+
 // 광고 슬롯 초기화 (커스텀 도메인 + AdSense 승인 후 활성화)
 if (APP_CONFIG.ENABLE_AD_SLOTS && APP_CONFIG.ADSENSE_CLIENT_ID) {
     $('adSlotTop').classList.remove('hidden');
     $('adSlotBottom').classList.remove('hidden');
+}
+if (isAndroidApp && $('seoHubSection')) {
+    $('seoHubSection').classList.add('hidden');
 }
 $('footerContact').href = `mailto:${APP_CONFIG.CONTACT_EMAIL}`;
 syncProUi();

@@ -1,8 +1,9 @@
 /**
- * KASI(한국천문연구원) 검증 기준일 기반 정밀 만세력 + 2027 정미년(丁未年) 신년운세·궁합 엔진
+ * KASI(한국천문연구원) 검증 기준일 기반 정밀 만세력 + 음력/윤달 변환 + 대운·신살 + 2027 정미년(丁未年) 신년운세·궁합 엔진
  * - 앵커 검증: 2026-12-30 = 丙午년 庚子월 戊寅일 (60갑자 index 14)
  * - 교차 검증: 1948-08-15 12:00 = 戊子년 庚申월 壬申일 丙午시
  */
+import KoreanLunarCalendar from './koreanLunarCalendar.js';
 
 export const STEMS = [
     { ko: '갑', hanja: '甲', element: '목', yinYang: '양', color: '#10b981', trait: '우직한 리더십과 개척 정신, 곧은 추진력' },
@@ -88,20 +89,247 @@ export function makePillar(stemIdx, branchIdx, dayStemIdx = null) {
     };
 }
 
-export function calculateFourPillars({
-    year,
-    month,
-    day,
-    hour = null,
-    minute = 0,
-    useTrueSolarTime = true,
-} = {}) {
+export function resolveBirthDate({ year, month, day, calendarType = 'solar', isLeapMonth = false } = {}) {
     const y = Number(year);
     const m = Number(month);
     const d = Number(day);
     if (!Number.isInteger(y) || y < 1920 || y > 2035) throw new Error('출생 연도는 1920~2035 사이여야 합니다.');
     if (!Number.isInteger(m) || m < 1 || m > 12) throw new Error('출생 월을 확인해 주세요.');
     if (!Number.isInteger(d) || d < 1 || d > 31) throw new Error('출생 일을 확인해 주세요.');
+
+    const cal = new KoreanLunarCalendar();
+    if (calendarType === 'lunar') {
+        const ok = cal.setLunarDate(y, m, d, Boolean(isLeapMonth));
+        if (!ok) {
+            throw new Error(isLeapMonth
+                ? `${y}년 음력 윤${m}월 ${d}일은 존재하지 않는 날짜입니다. 평달/윤달을 확인해 주세요.`
+                : `${y}년 음력 ${m}월 ${d}일은 존재하지 않는 날짜입니다.`);
+        }
+        const solar = cal.getSolarCalendar();
+        return {
+            solar: { year: solar.year, month: solar.month, day: solar.day },
+            lunar: { year: y, month: m, day: d, isLeapMonth: Boolean(isLeapMonth) },
+            inputCalendar: 'lunar',
+        };
+    }
+
+    const ok = cal.setSolarDate(y, m, d);
+    if (!ok) throw new Error(`${y}년 양력 ${m}월 ${d}일은 존재하지 않는 날짜입니다.`);
+    const lunar = cal.getLunarCalendar();
+    return {
+        solar: { year: y, month: m, day: d },
+        lunar: { year: lunar.year, month: lunar.month, day: lunar.day, isLeapMonth: Boolean(lunar.intercalation) },
+        inputCalendar: 'solar',
+    };
+}
+
+// 12지지 삼합 그룹 기준 (인오술=0, 사유축=1, 신자진=2, 해묘미=3)
+const SAMHAP_GROUP = { 2: 0, 6: 0, 10: 0, 5: 1, 9: 1, 1: 1, 8: 2, 0: 2, 4: 2, 11: 3, 3: 3, 7: 3 };
+const DOHWA_BY_GROUP = [3, 6, 9, 0]; // 묘, 오, 유, 자
+const YEOKMA_BY_GROUP = [8, 11, 2, 5]; // 신, 해, 인, 사
+const HWAGAE_BY_GROUP = [10, 1, 4, 7]; // 술, 축, 진, 미
+const CHEONEUL_BY_STEM = {
+    0: [1, 7], 4: [1, 7], 6: [1, 7], // 갑·무·경 -> 축·미
+    1: [0, 8], 5: [0, 8], // 을·기 -> 자·신
+    2: [11, 9], 3: [11, 9], // 병·정 -> 해·유
+    7: [2, 6], // 신 -> 인·오
+    8: [5, 3], 9: [5, 3], // 임·계 -> 사·묘
+};
+const HONGYEOM_BY_STEM = { 0: 6, 1: 6, 2: 2, 3: 7, 4: 4, 5: 4, 6: 10, 7: 9, 8: 0, 9: 8 };
+const BAEKHO_PILLARS = new Set(['갑진', '을미', '병술', '정축', '무진', '임술', '계축']);
+
+export function calculateSinsal(pillars) {
+    const dayStemIdx = pillars.day.stemIdx;
+    const yearBranchIdx = pillars.year.branchIdx;
+    const dayBranchIdx = pillars.day.branchIdx;
+    const allBranches = [pillars.year.branchIdx, pillars.month.branchIdx, pillars.day.branchIdx];
+    if (pillars.hour) allBranches.push(pillars.hour.branchIdx);
+
+    const gYear = SAMHAP_GROUP[yearBranchIdx];
+    const gDay = SAMHAP_GROUP[dayBranchIdx];
+    const list = [];
+
+    const cheoneulTargets = CHEONEUL_BY_STEM[dayStemIdx] || [];
+    const hasCheoneulNatal = allBranches.some((b) => cheoneulTargets.includes(b));
+    const hasCheoneul2027 = cheoneulTargets.includes(7); // 2027 정미년 지지 未(7)
+    if (hasCheoneulNatal || hasCheoneul2027) {
+        list.push({
+            name: '천을귀인(天乙貴人)',
+            tag: hasCheoneul2027 ? '2027 세운 발동' : '사주 원국 보유',
+            tone: 'gold',
+            desc: hasCheoneul2027
+                ? '2027년 정미년(未)에 최고의 길신인 천을귀인이 직접 들어옵니다. 위기 순간 뜻밖의 조력자·승진·귀한 계약 인연이 열립니다.'
+                : '타고난 사주에 최고 길신 천을귀인이 자리해, 결정적인 순간마다 주변의 신뢰와 귀인 도움을 받는 복이 강합니다.',
+        });
+    }
+
+    const dohwaTargets = new Set([DOHWA_BY_GROUP[gYear], DOHWA_BY_GROUP[gDay]]);
+    if (allBranches.some((b) => dohwaTargets.has(b))) {
+        list.push({
+            name: '도화살(桃花殺)',
+            tag: '매력·인기운',
+            tone: 'pink',
+            desc: '사람들의 시선을 끄는 매력과 표현력이 강합니다. 2027년에는 SNS·브랜딩·영업·대인관계에서 큰 무기가 됩니다.',
+        });
+    }
+
+    const yeokmaTargets = new Set([YEOKMA_BY_GROUP[gYear], YEOKMA_BY_GROUP[gDay]]);
+    if (allBranches.some((b) => yeokmaTargets.has(b))) {
+        list.push({
+            name: '역마살(驛馬殺)',
+            tag: '이동·확장운',
+            tone: 'blue',
+            desc: '한 자리에 머물기보다 이동·출장·이직·해외/온라인 확장에서 재물과 기회가 터지는 활동적인 기운입니다.',
+        });
+    }
+
+    const hwagaeTargets = new Set([HWAGAE_BY_GROUP[gYear], HWAGAE_BY_GROUP[gDay]]);
+    const hasHwagaeNatal = allBranches.some((b) => hwagaeTargets.has(b));
+    const hasHwagae2027 = hwagaeTargets.has(7);
+    if (hasHwagaeNatal || hasHwagae2027) {
+        list.push({
+            name: '화개살(華蓋殺)',
+            tag: hasHwagae2027 ? '2027 세운 발동' : '전문성·예술',
+            tone: 'purple',
+            desc: '깊은 통찰력·전문 기술·콘텐츠 창작 능력이 빛납니다. 2027년에는 자격·전문 분야 리브랜딩과 과거 인연 재회운이 강합니다.',
+        });
+    }
+
+    if (allBranches.includes(HONGYEOM_BY_STEM[dayStemIdx]) || HONGYEOM_BY_STEM[dayStemIdx] === 7) {
+        list.push({
+            name: '홍염살(紅艶殺)',
+            tag: HONGYEOM_BY_STEM[dayStemIdx] === 7 ? '2027 세운 발동' : '로맨스·카리스마',
+            tone: 'pink',
+            desc: '다정하고 섬세한 호감 에너지를 지녀 연애·팬덤·고객 설득에서 남다른 존재감을 발휘합니다.',
+        });
+    }
+
+    if (BAEKHO_PILLARS.has(pillars.day.ko)) {
+        list.push({
+            name: '백호대살(白虎大殺)',
+            tag: '강한 돌파력',
+            tone: 'amber',
+            desc: '압도적인 집중력과 프로 기질을 뜻합니다. 평범한 일보다 전문직·사업·큰 프로젝트 돌파에서 빛나며, 2027년은 과로·안전만 챙기면 최상입니다.',
+        });
+    }
+
+    if (list.length === 0) {
+        list.push({
+            name: '문창·균형 기운',
+            tag: '안정형 명식',
+            tone: 'blue',
+            desc: '극단적인 흉살 없이 균형 잡힌 사주입니다. 2027년 정미년의 화·토 기운을 차분히 흡수하며 꾸준한 성과를 쌓기 좋습니다.',
+        });
+    }
+
+    return list;
+}
+
+export function getSamjaeStatus2027(yearBranchIdx) {
+    // 2027 정미년(未): 사유축(뱀5·닭9·소1) = 눌삼재(2년차)
+    if ([1, 5, 9].includes(yearBranchIdx)) {
+        return {
+            isSamjae: true,
+            label: '2027 눌삼재(2년차)',
+            badge: '주의·내실',
+            advice: '뱀·닭·소띠는 2027년 정미년이 삼재 2년차(눌삼재)에 해당합니다. 무리한 보증·충동 투자만 피하고 자격·건강·현금 유동성을 챙기면 복삼재로 전환됩니다.',
+        };
+    }
+    if (yearBranchIdx === 6) {
+        return {
+            isSamjae: false,
+            label: '2027 육합 대박띠 (말띠)',
+            badge: '최상 길운',
+            advice: '말띠(午)는 2027 정미년(未)과 오미육합(午未合)을 이루어 귀인·계약·승진·결혼운이 가장 강하게 열리는 해입니다.',
+        };
+    }
+    if ([3, 11].includes(yearBranchIdx)) {
+        return {
+            isSamjae: false,
+            label: '2027 삼합 상승띠',
+            badge: '길운 상승',
+            advice: '토끼띠(卯)·돼지띠(亥)는 2027년 미(未)와 해묘미 삼합을 이루어 협업·재물·인맥 확장이 매끄럽게 풀리는 상승기입니다.',
+        };
+    }
+    return {
+        isSamjae: false,
+        label: '삼재 해당 없음 (안정)',
+        badge: '무삼재',
+        advice: '2027년 삼재에 해당하지 않는 안정적인 해입니다. 정미년의 추진력을 활용해 원하는 목표를 적극적으로 밀어붙여도 좋습니다.',
+    };
+}
+
+export function calculateDaeun({ year, month, day, gender = 'female', yearStemIdx, monthStemIdx, monthBranchIdx, dayStemIdx }) {
+    const isYangYear = yearStemIdx % 2 === 0;
+    const isMale = gender === 'male';
+    // 양남음녀 순행(+1), 음남양녀 역행(-1)
+    const forward = (isYangYear && isMale) || (!isYangYear && !isMale);
+    const step = forward ? 1 : -1;
+
+    // 생일에서 다음(순행) 또는 이전(역행) 절기까지 일수 / 3 -> 입운수(1~10세)
+    const birthJdn = toJulianDayNumber(year, month, day);
+    const curTermDay = SOLAR_TERM_DAYS[month];
+    let targetTermJdn;
+    if (forward) {
+        if (day < curTermDay) {
+            targetTermJdn = toJulianDayNumber(year, month, curTermDay);
+        } else {
+            const nextM = month === 12 ? 1 : month + 1;
+            const nextY = month === 12 ? year + 1 : year;
+            targetTermJdn = toJulianDayNumber(nextY, nextM, SOLAR_TERM_DAYS[nextM]);
+        }
+    } else if (day >= curTermDay) {
+        targetTermJdn = toJulianDayNumber(year, month, curTermDay);
+    } else {
+        const prevM = month === 1 ? 12 : month - 1;
+        const prevY = month === 1 ? year - 1 : year;
+        targetTermJdn = toJulianDayNumber(prevY, prevM, SOLAR_TERM_DAYS[prevM]);
+    }
+    const diffDays = Math.abs(targetTermJdn - birthJdn);
+    const startAge = Math.max(1, Math.min(10, Math.round(diffDays / 3) || 1));
+
+    const currentAge2027 = Math.max(1, 2027 - year + 1); // 한국 세는나이 기준 대운 매칭
+    const cycles = [];
+    for (let i = 0; i < 8; i += 1) {
+        const ageStart = startAge + i * 10;
+        const ageEnd = ageStart + 9;
+        const p = makePillar(monthStemIdx + step * (i + 1), monthBranchIdx + step * (i + 1), dayStemIdx);
+        cycles.push({
+            ageStart,
+            ageEnd,
+            ko: p.ko,
+            hanja: p.hanja,
+            tenGod: p.tenGod,
+            element: p.stem.element,
+            color: p.stem.color,
+            isCurrent2027: currentAge2027 >= ageStart && currentAge2027 <= ageEnd,
+        });
+    }
+    const activeCycle = cycles.find((c) => c.isCurrent2027) || cycles[0];
+    return {
+        direction: forward ? '순행(順行)' : '역행(逆行)',
+        startAge,
+        currentAge2027,
+        activeCycle,
+        cycles,
+    };
+}
+
+export function calculateFourPillars({
+    year,
+    month,
+    day,
+    hour = null,
+    minute = 0,
+    calendarType = 'solar',
+    isLeapMonth = false,
+    gender = 'female',
+    useTrueSolarTime = true,
+} = {}) {
+    const birthInfo = resolveBirthDate({ year, month, day, calendarType, isLeapMonth });
+    const y = birthInfo.solar.year;
+    const m = birthInfo.solar.month;
+    const d = birthInfo.solar.day;
 
     // 1) 연주: 입춘(2월 4일) 이전 출생은 전년도 간지 적용
     const sajuYear = (m < 2 || (m === 2 && d < SOLAR_TERM_DAYS[2])) ? y - 1 : y;
@@ -172,7 +400,6 @@ export function calculateFourPillars({
 
     let yongsin;
     if (strength === '신강(身強)') {
-        // 설기(식상) 또는 재성 중 부족한 오행 추천
         const outEl = ELEMENT_ORDER[mod(dayElIdx + 1, 5)];
         const wealthEl = ELEMENT_ORDER[mod(dayElIdx + 2, 5)];
         yongsin = counts[wealthEl] <= counts[outEl] ? wealthEl : outEl;
@@ -180,8 +407,24 @@ export function calculateFourPillars({
         yongsin = counts[supportEl] <= counts[dayEl] ? supportEl : dayEl;
     }
 
+    const pillarObj = { year: yearPillar, month: monthPillar, day: dayPillar, hour: hourPillar };
+    const sinsal = calculateSinsal(pillarObj);
+    const samjae2027 = getSamjaeStatus2027(yearBranchIdx);
+    const daeun = calculateDaeun({
+        year: y,
+        month: m,
+        day: d,
+        gender,
+        yearStemIdx,
+        monthStemIdx,
+        monthBranchIdx,
+        dayStemIdx,
+    });
+
     return {
-        pillars: { year: yearPillar, month: monthPillar, day: dayPillar, hour: hourPillar },
+        birthInfo,
+        gender,
+        pillars: pillarObj,
         dayMaster: dayPillar.stem,
         zodiac: yearPillar.branch.animal,
         elements: counts,
@@ -189,6 +432,9 @@ export function calculateFourPillars({
         strength,
         yongsin,
         yongsinInfo: ELEMENT_INFO[yongsin],
+        sinsal,
+        samjae2027,
+        daeun,
     };
 }
 
