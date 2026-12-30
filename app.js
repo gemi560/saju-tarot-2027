@@ -280,10 +280,18 @@ $('applyCodeBtn').addEventListener('click', async () => {
     }
 });
 
-// URL 파라미터 ?unlock=CODE 자동 해제 지원
+// URL 파라미터 ?unlock=CODE 자동 해제 지원 (해제 후 주소창에서 코드 자동 숨김)
 const urlParams = new URLSearchParams(window.location.search);
 if (urlParams.get('unlock')) {
-    tryUnlockWithCode(urlParams.get('unlock'));
+    tryUnlockWithCode(urlParams.get('unlock')).then((ok) => {
+        if (ok) {
+            const banner = $('proWelcomeBanner');
+            if (banner) banner.classList.remove('hidden');
+            try {
+                window.history.replaceState({}, '', window.location.pathname + window.location.hash);
+            } catch { /* ignore history API restrictions */ }
+        }
+    });
 }
 
 // 광고 슬롯 초기화 (커스텀 도메인 + AdSense 승인 후 활성화)
