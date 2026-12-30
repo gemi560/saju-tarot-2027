@@ -12,9 +12,9 @@ export const APP_CONFIG = {
     PRO_SALE_PRICE: '3,900원',
     PRO_BADGE_TEXT: '2027 정미년 신년특가 60% OFF',
 
-    // 실제 결제/신청 링크로 교체하세요 (예: 크몽 상품 URL, 카카오페이 송금 링크, 오픈채팅 URL, 스마트스토어 URL)
-    PAYMENT_URL: 'mailto:bong47pp@gmail.com?subject=%5B%EB%B3%84%EB%B9%9B%EC%82%AC%EC%A3%BC%202027%5D%20%ED%94%84%EB%A6%AC%EB%AF%B8%EC%97%84%20%EB%A6%AC%ED%8F%AC%ED%8A%B8%20%EC%9E%A0%EA%B8%88%ED%95%B4%EC%A0%9C%20%EC%8B%A0%EC%B2%AD',
-    PAYMENT_CTA_LABEL: '3,900원 결제 · 코드 받기',
+    // 실제 결제/신청 링크로 교체하세요 (예: 래피드, 크몽, 오픈채팅, 스마트스토어 URL)
+    PAYMENT_URL: 'https://www.latpeed.com/products/3dQXP',
+    PAYMENT_CTA_LABEL: '✨ 3,900원 결제 · 즉시 잠금해제',
 
     // 잠금해제 코드 SHA-256 해시 (소스코드/개발자도구에서 원문 코드 비노출)
     VALID_UNLOCK_HASHES: [
