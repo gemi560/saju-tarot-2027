@@ -4,6 +4,7 @@ import { drawTarotSpread } from './src/tarotEngine.js';
 import { downloadShareCardPng } from './src/shareCard.js';
 
 const STORAGE_PRO_KEY = 'byeolbit_saju_2027_pro';
+const isAndroidApp = typeof window !== 'undefined' && Boolean(window.AndroidAdBridge);
 let isPro = localStorage.getItem(STORAGE_PRO_KEY) === 'true';
 let lastFortune = null;
 let lastCompat = null;
@@ -11,10 +12,58 @@ let lastUserName = '';
 
 const $ = (id) => document.getElementById(id);
 
+function showAppToast(message) {
+    if (isAndroidApp && window.AndroidAdBridge.showToast) {
+        window.AndroidAdBridge.showToast(message);
+        return;
+    }
+    alert(message);
+}
+
+function requestAndroidRewardedUnlock() {
+    if (!isAndroidApp || !window.AndroidAdBridge.showRewardedAd) return;
+    window.AndroidAdBridge.showRewardedAd();
+}
+
+window.__onAndroidAdRewarded = () => {
+    isPro = true;
+    localStorage.setItem(STORAGE_PRO_KEY, 'true');
+    syncProUi();
+    const banner = $('proWelcomeBanner');
+    if (banner) {
+        banner.innerHTML = '🎬 <strong>광고 시청 완료!</strong> 2027년 12개월 상세 운세·3장 심층 타로·궁합 풀이가 모두 무료로 해제되었습니다.';
+        banner.classList.remove('hidden');
+    }
+};
+
+window.__onAndroidAdStatus = (msg) => {
+    if (msg) showAppToast(msg);
+};
+
+window.__handleAndroidBack = () => {
+    const modal = $('unlockModal');
+    if (modal && !modal.classList.contains('hidden')) {
+        closeUnlockModal();
+        return 'handled';
+    }
+    const activeTab = document.querySelector('.tab.active');
+    if (activeTab && activeTab.dataset.tab !== 'saju') {
+        const sajuTab = document.querySelector('.tab[data-tab="saju"]');
+        if (sajuTab) sajuTab.click();
+        return 'handled';
+    }
+    return 'exit';
+};
+
 function syncProUi() {
     const pill = $('proStatusPill');
     pill.textContent = isPro ? 'PRO 해제됨' : 'FREE';
     pill.className = `pill ${isPro ? 'pro' : 'free'}`;
+    const openBtn = $('openUnlockBtn');
+    if (openBtn && isAndroidApp) {
+        openBtn.textContent = '🎬 광고 보고 해제';
+        openBtn.classList.toggle('hidden', isPro);
+    }
     if (lastFortune) renderSajuResult(lastFortune);
     if (lastCompat) renderCompatResult(lastCompat);
 }
@@ -38,6 +87,10 @@ async function tryUnlockWithCode(rawCode) {
 }
 
 function openUnlockModal() {
+    if (isAndroidApp) {
+        requestAndroidRewardedUnlock();
+        return;
+    }
     $('modalBadge').textContent = APP_CONFIG.PRO_BADGE_TEXT;
     $('modalOrigPrice').textContent = APP_CONFIG.PRO_ORIGINAL_PRICE;
     $('modalSalePrice').textContent = APP_CONFIG.PRO_SALE_PRICE;
@@ -140,8 +193,10 @@ function renderSajuResult(f) {
             ${isPro ? '' : `
                 <div class="paywall-overlay">
                     <h3>🔒 2027년 12개월 상세 운세 & 재물·이직·연애 풀이</h3>
-                    <p>가장 돈이 들어오는 달(${f.premium.bestMonths[0]} 등)과 피해야 할 시기를 포함한 전체 리포트를 ${APP_CONFIG.PRO_SALE_PRICE}에 평생 소장하세요.</p>
-                    <button id="unlockFromSajuBtn" class="btn-gold" type="button">✨ ${APP_CONFIG.PRO_SALE_PRICE}으로 전체 잠금해제</button>
+                    <p>${isAndroidApp
+                        ? `짧은 광고 1편만 시청하면 가장 돈이 들어오는 달(${f.premium.bestMonths[0]} 등)과 피해야 할 시기를 포함한 전체 리포트를 무료로 바로 열 수 있습니다.`
+                        : `가장 돈이 들어오는 달(${f.premium.bestMonths[0]} 등)과 피해야 할 시기를 포함한 전체 리포트를 ${APP_CONFIG.PRO_SALE_PRICE}에 평생 소장하세요.`}</p>
+                    <button id="unlockFromSajuBtn" class="btn-gold" type="button">${isAndroidApp ? '🎬 광고 1편 보고 무료 잠금해제' : `✨ ${APP_CONFIG.PRO_SALE_PRICE}으로 전체 잠금해제`}</button>
                 </div>
             `}
         </div>
@@ -149,6 +204,13 @@ function renderSajuResult(f) {
 
     $('downloadCardBtn')?.addEventListener('click', () => downloadShareCardPng(f, lastUserName));
     $('copyLinkBtn')?.addEventListener('click', async () => {
+        if (isAndroidApp && window.AndroidAdBridge.shareText) {
+            window.AndroidAdBridge.shareText(
+                '별빛사주 2027 신년운세',
+                `2027 정미년 내 사주 점수는 ${f.totalScore}점! (${f.headline})\n별빛사주 2027에서 무료로 확인해보세요 👉 ${APP_CONFIG.SITE_URL}`,
+            );
+            return;
+        }
         try {
             await navigator.clipboard.writeText(window.location.href);
             $('copyLinkBtn').textContent = '✓ 링크 복사 완료!';
@@ -157,7 +219,13 @@ function renderSajuResult(f) {
             alert('주소창 링크를 복사해 공유해 주세요.');
         }
     });
-    $('printPdfBtn')?.addEventListener('click', () => window.print());
+    $('printPdfBtn')?.addEventListener('click', () => {
+        if (isAndroidApp && window.AndroidAdBridge.printPage) {
+            window.AndroidAdBridge.printPage();
+            return;
+        }
+        window.print();
+    });
     $('unlockFromSajuBtn')?.addEventListener('click', openUnlockModal);
 }
 
@@ -207,8 +275,10 @@ function renderCompatResult(c) {
             ${isPro ? '' : `
                 <div class="paywall-overlay">
                     <h3>🔒 갈등 해결법 & 2027년 관계 진전 타이밍</h3>
-                    <p>프리미엄 잠금해제로 사주·타로·궁합 심층 리포트를 모두 열 수 있습니다.</p>
-                    <button id="unlockFromCompatBtn" class="btn-gold" type="button">✨ ${APP_CONFIG.PRO_SALE_PRICE}으로 잠금해제</button>
+                    <p>${isAndroidApp
+                        ? '짧은 광고 1편을 시청하면 사주·타로·궁합 심층 리포트를 모두 무료로 열 수 있습니다.'
+                        : '프리미엄 잠금해제로 사주·타로·궁합 심층 리포트를 모두 열 수 있습니다.'}</p>
+                    <button id="unlockFromCompatBtn" class="btn-gold" type="button">${isAndroidApp ? '🎬 광고 1편 보고 무료 해제' : `✨ ${APP_CONFIG.PRO_SALE_PRICE}으로 잠금해제`}</button>
                 </div>
             `}
         </div>
