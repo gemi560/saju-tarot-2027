@@ -1,0 +1,9 @@
+{
+    "name": "saju-tarot-2027",
+    "version": "1.0.0",
+    "type": "module",
+    "description": "별빛사주 2027 — KASI 기준 정밀 만세력 2027 정미년 신년운세 · 타로 · 궁합 모바일 웹 & PWA",
+    "scripts": {
+        "test": "node --test tests/*.test.js"
+    }
+}
