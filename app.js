@@ -19,10 +19,16 @@ function syncProUi() {
     if (lastCompat) renderCompatResult(lastCompat);
 }
 
-function tryUnlockWithCode(rawCode) {
+async function sha256Hex(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function tryUnlockWithCode(rawCode) {
     const code = String(rawCode || '').trim().toUpperCase();
-    const valid = APP_CONFIG.VALID_UNLOCK_CODES.map((c) => c.toUpperCase());
-    if (valid.includes(code)) {
+    if (!code) return false;
+    const digest = await sha256Hex(code);
+    if (APP_CONFIG.VALID_UNLOCK_HASHES.includes(digest)) {
         isPro = true;
         localStorage.setItem(STORAGE_PRO_KEY, 'true');
         syncProUi();
@@ -263,8 +269,8 @@ $('compatForm').addEventListener('submit', (e) => {
 $('openUnlockBtn').addEventListener('click', openUnlockModal);
 $('closeModalBtn').addEventListener('click', closeUnlockModal);
 $('unlockModal').addEventListener('click', (e) => { if (e.target.id === 'unlockModal') closeUnlockModal(); });
-$('applyCodeBtn').addEventListener('click', () => {
-    if (tryUnlockWithCode($('unlockCodeInput').value)) {
+$('applyCodeBtn').addEventListener('click', async () => {
+    if (await tryUnlockWithCode($('unlockCodeInput').value)) {
         $('unlockFeedback').style.color = '#86efac';
         $('unlockFeedback').textContent = '✓ 프리미엄 리포트가 해제되었습니다!';
         setTimeout(closeUnlockModal, 900);
