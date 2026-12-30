@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gemi560.github.io/saju-tarot-2027/sitemap.xml
